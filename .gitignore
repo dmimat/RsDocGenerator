@@ -2,6 +2,12 @@
 /NuGet.config
 /packages/
 /packages.*/
+*.binlog
+
+# Local migration and inspection artifacts
+/MigrationBackup/
+/NuGetPackagesInLocalInstallDir.zip
+/ENTRYPOINT.txt
 
 # Compiling result files
 /*/bin/

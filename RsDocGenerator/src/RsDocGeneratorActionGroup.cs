@@ -7,7 +7,7 @@ namespace RsDocGenerator
         Text = "Generate content for documentation", Id = 4385)]
     internal class RsDocGeneratorActionGroup : IAction, IInsertLast<MainMenuFeaturesGroup>
     {
-        public RsDocGeneratorActionGroup(RsDocExportMacros macros, RsDocExportContextActions ca,
+        public RsDocGeneratorActionGroup(RsDocExportMacros macros,
             RsDocExportShortcuts shortcuts, RsDocExportTemplates templates,
             RsDocExportFixInScope scope,
             RsDocExportCodeInspections inspections, RsDocExportInspectionsIndex inspIndex,

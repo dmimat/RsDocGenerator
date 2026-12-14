@@ -174,14 +174,6 @@ namespace RsDocGenerator
             return outputFolder + "\\topics\\ReSharper\\Generated";
         }
 
-
-        [CanBeNull]
-        public static string GetCaPath(IDataContext context)
-        {
-            return GetPathFromSettings(context, key => key.RsDocCaFolder,
-                "Specify the folder with context actions samples");
-        }
-
         [CanBeNull]
         private static string GetPathFromSettings(IDataContext context,
             Expression<Func<RsDocSettingsKey, string>> expression, string description)

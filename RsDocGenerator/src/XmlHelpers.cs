@@ -115,9 +115,14 @@ namespace RsDocGenerator
             return link;
         }
 
+        [CanBeNull]
         public static XElement CreateCodeBlock([NotNull] string content, [CanBeNull] string lang, bool showSpaces)
         {
-            var codeElement = new XElement("code-block", content.CleanCodeSample(),
+            var cleanedContent = content.CleanCodeSample();
+            if (string.IsNullOrWhiteSpace(cleanedContent))
+                return null;
+
+            var codeElement = new XElement("code-block", cleanedContent,
                 new XAttribute("ignore-vars", "true")
                 );
 

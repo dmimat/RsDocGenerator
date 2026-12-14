@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -40,12 +40,9 @@
     <Compile Include="src\FeatureKeeper.cs" />
     <Compile Include="src\GeneralHelpers.cs" />
     <Compile Include="src\HelpTopic.cs" />
-    <Compile Include="src\HollowNamesCheck.cs" />
-    <Compile Include="src\HollowTypeNameHighlighting.cs" />
     <Compile Include="src\RsDocExportBase.cs" />
     <Compile Include="src\RsDocExportClangOptions.cs" />
     <Compile Include="src\RsDocExportCodeInspections.cs" />
-    <Compile Include="src\RsDocExportContextActions.cs" />
     <Compile Include="src\RsDocExportFeatures.cs" />
     <Compile Include="src\RsDocExportFixInScope.cs" />
     <Compile Include="src\RsDocExportInspectionsIndex.cs" />
@@ -55,7 +52,6 @@
     <Compile Include="src\RsDocExportPostfixTemplates.cs" />
     <Compile Include="src\RsDocExportShortcuts.cs" />
     <Compile Include="src\RsDocExportTemplates.cs" />
-    <Compile Include="src\RsDocExportThirdParty.cs" />
     <Compile Include="src\RsDocGeneratorActionGroup.cs" />
     <Compile Include="src\RsDocExportEditorConfigStyles.cs" />
     <Compile Include="src\RsDocOptionsPage.cs" />

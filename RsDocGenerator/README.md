@@ -49,7 +49,6 @@ In ReSharper options, open **Tools | Documentation Generator** and configure:
 | Setting | Purpose |
 | --- | --- |
 | **Dotnet docs root folder** | Documentation source root containing `topics` and `nonProject`. Select this directory within your documentation checkout, rather than the repository root unless they are the same directory. |
-| **Folder with context actions samples** | Location of context-action samples. The current exporter still requests this setting, but sample extraction is disabled. |
 
 If a required path has not been configured, an export action opens a folder chooser and stores the selected path in ReSharper settings.
 
@@ -91,20 +90,18 @@ Paths below are relative to the configured documentation root. `Generated` means
 | **Export Postfix Templates** | Reusable postfix-template content in `Generated/CodeTemplates/Postfix_Templates_Generated.topic`. |
 | **Export Template Macros** | Template macro reference in `Generated/CodeTemplates/Template_Macros.topic`. |
 | **Export Code Inspection Index** | Language-specific inspection references and snippets under `Generated/CodeInspectionIndex`, plus `Generated/Solution_Wide_Inspections_Generated.topic`. |
-| **Export Context Actions** | Context-action names and descriptions grouped by language in `Generated/CA_Chunks.topic`, with optional additions from `CA_Static_Chunks.topic`. |
 | **Export items supporting Fix in Scope** | Reusable scope-support lists in `Generated/Fix_in_Scope_Chunks.topic`. |
 
 ### What Update All runs
 
-`RsDocUpdateAll` runs shortcuts, options-page paths, the options-content dump, feature-catalog updates, templates, postfix templates, macros, inspection indexes, context actions, and fix-in-scope lists, in that order.
+`RsDocUpdateAll` runs shortcuts, options-page paths, the options-content dump, feature-catalog updates, templates, postfix templates, macros, inspection indexes, and fix-in-scope lists, in that order.
 
-It does **not** run every exporter in the project. Third-party-library and EditorConfig export calls are commented out, and the separate code-inspection XML exporter is not included.
+It does **not** run every exporter in the project. The separate code-inspection XML exporter is not included.
 
 ### Additional and incomplete exporters
 
 - **Export Code Inspections** is a separate XML export with its own destination chooser.
-- **Export EditorConfig Styles** generates code-style property references and examples and requires an open solution. It is excluded from Update All. Its individual-action path currently applies `AddGeneratedPath()` twice, so review the destination logic before using it.
-- **Export Third-Party Libraries** is excluded from Update All and is not wired into the main documentation action group constructor.
+- **Export EditorConfig Styles** generates code-style property references, examples, the property index, and generalized properties in `Generated/EditorConfig` and requires an open solution. It creates the output directory if needed. It is excluded from Update All.
 - **Export Clang Options** is a stub that currently writes no documentation.
 - The options-content dump called by Update All currently writes an empty `Options` element to `nonProject/RsOptions.xml`: its options-page traversal is commented out.
 - Visual Studio feature discovery is commented out in the catalog update. The action still opens and saves `nonProject/VsFeatureCatalog.xml`.

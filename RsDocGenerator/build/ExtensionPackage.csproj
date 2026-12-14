@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- A packaging-only project: the extension is built by its net472 project. -->
+    <TargetFramework>net9.0</TargetFramework>
+    <PackageId>JetBrains.RsDocGenerator</PackageId>
+    <PackageVersion>$(ExtensionPackageVersion)</PackageVersion>
+    <Title>ReSharper doc generator</Title>
+    <Authors>Dmitry.Matveev</Authors>
+    <Owners>Dmitry.Matveev</Owners>
+    <Description>Generators for ReSharper docs</Description>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoBuild>true</NoBuild>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NuspecFile>ExtensionPackage.nuspec</NuspecFile>
+    <NuspecProperties>version=$(ExtensionPackageVersion);wave=$(WaveVersion);assembly=$(ExtensionAssemblyPath)</NuspecProperties>
+  </PropertyGroup>
+</Project>

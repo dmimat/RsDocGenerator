@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using JetBrains;
 using JetBrains.Application;
@@ -7,16 +8,19 @@ using JetBrains.Application.Components;
 using JetBrains.Application.DataContext;
 using JetBrains.Application.Environment;
 using JetBrains.Application.Extensibility;
+using JetBrains.Application.Parts;
 using JetBrains.Application.Settings;
 using JetBrains.Application.Settings.Calculated.Implementation;
 using JetBrains.Application.Settings.Calculated.Interface;
 using JetBrains.Application.Threading;
 using JetBrains.Application.UI.ActionsRevised.Menu;
+using JetBrains.Application.UI.Options.OptionsDialog;
 using JetBrains.Diagnostics;
 using JetBrains.DocumentModel;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 using JetBrains.ProjectModel.DataContext;
+using JetBrains.ReSharper.Feature.Services.OptionPages;
 using JetBrains.ReSharper.Feature.Services.OptionPages.CodeStyle;
 using JetBrains.ReSharper.Feature.Services.OptionPages.CodeStyle.ViewModels;
 using JetBrains.ReSharper.Psi;
@@ -32,18 +36,20 @@ namespace RsDocGenerator
     {
         public override string GenerateContent(IDataContext context, string outputFolder)
         {
-            return StartContentGeneration(context, outputFolder.AddGeneratedPath());
+            return StartContentGeneration(context, outputFolder);
         }
 
         public static string StartContentGeneration(IDataContext context, string outputFolder)
         {
-            return GenerateDocs(context, outputFolder.AddGeneratedPath() + "\\EditorConfig");
+            return GenerateDocs(context, Path.Combine(outputFolder.AddGeneratedPath(), "EditorConfig"));
         }
 
         public static string GenerateDocs(IDataContext context, string path)
         {
             var solution = context.GetData(ProjectModelDataConstants.SOLUTION);
             if (solution == null) return "Open a solution to enable generation";
+
+            Directory.CreateDirectory(path);
 
             Lifetime.Using(lifetime =>
             {
@@ -64,12 +70,10 @@ namespace RsDocGenerator
                 container
                     .RegisterCatalog<FormattingSettingsPresentationComponentAttribute>(partsCatalogue)
                     .RegisterCatalog<CodePreviewPreparatorComponentAttribute>(partsCatalogue)
-                    //.RegisterCatalog<OptionsComponentAttribute>(partsCatalogue)
-                    //.Register(lifetime)
-                    //.Register(threading)
+                    .Register(lifetime)
                     .Register(contextBoundSettingsStoreLive)
-                    //.Register<ValueEditorViewModelFactory>()
-                    //.Register<SettingsToHide>()
+                    .Register<ValueEditorViewModelFactory>(Instantiation.DemandAnyThreadSafe)
+                    .Register<SettingsToHide>(OptionsComponentAttribute.OptionsComponentDefaultInstantiation)
                     .ChainTo(SolutionInstance.GetContainer(solution))
                     .Compose();
 
