@@ -8,6 +8,7 @@ Generation runs through ReSharper actions. This project builds a class library, 
 
 - Windows with a compatible ReSharper installation and a way to load the extension into it.
 - MSBuild with .NET Framework 4.7.2 targeting support.
+- .NET 9 SDK or newer for NuGet packaging.
 - Access to the project's NuGet dependencies. The current project references `JetBrains.ReSharper.SDK` version `2026.3.0-eap08`.
 - A local checkout of the documentation repository: `ssh://git@git.jetbrains.team/products-documentation/jetbrains-desktop-products.git`.
 
@@ -19,15 +20,27 @@ From a Visual Studio Developer PowerShell, build this project with:
 msbuild .\RsDocGenerator\RsDocGenerator.csproj /restore /p:Configuration=Debug
 ```
 
-The assembly is written to `RsDocGenerator/bin/Debug`. Packaging and installation are performed manually.
+The assembly is written to `RsDocGenerator/bin/Debug`. A successful build also creates the extension package in `RsDocGenerator/bin/Debug/packages` (or the corresponding Release directory).
 
 ## Package and install
 
-1. Build the project to produce `RsDocGenerator.dll`.
-2. Manually create or update the `.nupkg` extension package, placing the built `RsDocGenerator.dll` into it. The latest package is `Acme.RsDocGenerator.2026.3.0.nupkg` in the repository root; use it as the reference for the package structure and metadata.
+1. Build the project. Packaging runs automatically after a successful build.
+2. Locate `JetBrains.RsDocGenerator.<version>.nupkg` in `bin/<configuration>/packages`.
 3. In ReSharper, open **ReSharper | Extension Manager** and install the package.
 
-After changing the extension code, rebuild the DLL, update the package, and install the updated extension before generating documentation.
+The package contains `DotFiles/RsDocGenerator.dll` and retains the metadata of the previous manually maintained `Acme.RsDocGenerator` package, with the package ID changed to `JetBrains.RsDocGenerator`.
+
+`build/Pack-Extension.ps1` reads the restored `obj/project.assets.json`: the package version uses the resolved ReSharper SDK version without its prerelease suffix, followed by a persistent local counter. For the current SDK, successive packages are `2026.3.0.1`, `2026.3.0.2`, and so on. The Wave dependency comes directly from the resolved `Wave` package, currently `263.0.0`. The previous manual package required `263.3.0`; that value is not supplied by the current SDK dependency graph.
+
+The counter is stored in `build/.package-counter`, ignored by Git and shared across Debug and Release builds. It advances only after successful packaging and survives cleaning build outputs. A fresh checkout starts at 1; keep the counter file when you need to continue the existing sequence. Simultaneous automatic packaging attempts fail if another build holds the counter file. An explicit `ExtensionPackageVersion` bypasses the counter and leaves it unchanged.
+
+Override these defaults when needed:
+
+```powershell
+msbuild .\RsDocGenerator\RsDocGenerator.csproj /restore /p:ExtensionPackageVersion=2026.3.1 /p:WaveVersion=263.3.0
+```
+
+Use `/p:GenerateExtensionPackage=false` to build only the assembly. Packaging uses the .NET SDK's NuGet pack support and does not require a separate `nuget.exe` installation. After changing the extension code, rebuild and install the updated package before generating documentation.
 
 ## Configure the output
 

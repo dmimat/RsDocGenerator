@@ -16,6 +16,7 @@
 *.user
 
 # Generated files
+*.nupkg
 *.Generated.*
 *Generated.cs
 *Generated.vb
