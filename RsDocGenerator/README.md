@@ -4,6 +4,8 @@ RsDocGenerator is the source code for a ReSharper extension that helps update mu
 
 Generation runs through ReSharper actions. This project builds a class library, with no standalone `Main` entry point. The version and components loaded in the host ReSharper instance determine the available features and generated content.
 
+For an overview of both generators, see the [repository README](../README.md).
+
 ## Prerequisites
 
 - Windows with a compatible ReSharper installation and a way to load the extension into it.
@@ -14,7 +16,7 @@ Generation runs through ReSharper actions. This project builds a class library, 
 
 The project also contains explicit assembly references with local `HintPath` values, including paths into a user-specific NuGet cache and an older SDK package directory. Check these references on your machine before building; package restore alone may not resolve them.
 
-From a Visual Studio Developer PowerShell, build this project with:
+From a Visual Studio Developer PowerShell at the repository root, build this project with:
 
 ```powershell
 msbuild .\RsDocGenerator\RsDocGenerator.csproj /restore /p:Configuration=Debug
@@ -28,9 +30,9 @@ The assembly is written to `RsDocGenerator/bin/Debug`. A successful build also c
 2. Locate `JetBrains.RsDocGenerator.<version>.nupkg` in `bin/<configuration>/packages`.
 3. In ReSharper, open **ReSharper | Extension Manager** and install the package.
 
-The package contains `DotFiles/RsDocGenerator.dll` and retains the metadata of the previous manually maintained `Acme.RsDocGenerator` package, with the package ID changed to `JetBrains.RsDocGenerator`.
+The package ID is `JetBrains.RsDocGenerator`, and the package contains `DotFiles/RsDocGenerator.dll`.
 
-`build/Pack-Extension.ps1` reads the restored `obj/project.assets.json`: the package version uses the resolved ReSharper SDK version without its prerelease suffix, followed by a persistent local counter. For the current SDK, successive packages are `2026.3.0.1`, `2026.3.0.2`, and so on. The Wave dependency comes directly from the resolved `Wave` package, currently `263.0.0`. The previous manual package required `263.3.0`; that value is not supplied by the current SDK dependency graph.
+`build/Pack-Extension.ps1` reads the restored `obj/project.assets.json`: the package version uses the resolved ReSharper SDK version without its prerelease suffix, followed by a persistent local counter. For the current SDK, successive packages are `2026.3.0.1`, `2026.3.0.2`, and so on. The Wave dependency comes directly from the resolved `Wave` package, currently `263.0.0`.
 
 The counter is stored in `build/.package-counter`, ignored by Git and shared across Debug and Release builds. It advances only after successful packaging and survives cleaning build outputs. A fresh checkout starts at 1; keep the counter file when you need to continue the existing sequence. Simultaneous automatic packaging attempts fail if another build holds the counter file. An explicit `ExtensionPackageVersion` bypasses the counter and leaves it unchanged.
 
@@ -71,11 +73,14 @@ The exporters expect the existing documentation directory structure. In particul
 
 1. Install the extension package in the ReSharper version whose features you want to document.
 2. Configure the documentation paths.
-3. Open **ReSharper | Generate content for documentation**.
-4. Run an individual exporter or **Update All Generated Topics**.
-5. Review the changes in the documentation checkout, then validate and publish them through the documentation workflow.
+3. Open a solution before running **Export EditorConfig Styles** or **Update All Generated Topics**.
+4. Open **ReSharper | Generate content for documentation**.
+5. Run an individual exporter or **Update All Generated Topics**.
+6. Review the changes in the documentation checkout, then validate and publish them through the documentation workflow.
 
 Generation writes local files directly. It does not commit changes or publish the documentation website. Generated topics are overwritten on subsequent runs; keep hand-written explanations in the static topics and snippets referenced by the generated content.
+
+When generation adds topic files, register them in the appropriate documentation trees. For EditorConfig topics, check `dotnet/sc.tree` and preserve the existing language groups and product filters.
 
 ## Exported content
 
@@ -91,17 +96,17 @@ Paths below are relative to the configured documentation root. `Generated` means
 | **Export Template Macros** | Template macro reference in `Generated/CodeTemplates/Template_Macros.topic`. |
 | **Export Code Inspection Index** | Language-specific inspection references and snippets under `Generated/CodeInspectionIndex`, plus `Generated/Solution_Wide_Inspections_Generated.topic`. |
 | **Export items supporting Fix in Scope** | Reusable scope-support lists in `Generated/Fix_in_Scope_Chunks.topic`. |
+| **Export EditorConfig Styles** | Code-style property references, examples, the property index, and generalized properties in `Generated/EditorConfig`. Requires an open solution and creates the output directory if needed. |
 
 ### What Update All runs
 
-`RsDocUpdateAll` runs shortcuts, options-page paths, the options-content dump, feature-catalog updates, templates, postfix templates, macros, inspection indexes, and fix-in-scope lists, in that order.
+`RsDocUpdateAll` runs shortcuts, options-page paths, the options-content dump, feature-catalog updates, templates, postfix templates, macros, inspection indexes, fix-in-scope lists, and EditorConfig properties, in that order. Open a solution before running it so that EditorConfig export can run.
 
 It does **not** run every exporter in the project. The separate code-inspection XML exporter is not included.
 
 ### Additional and incomplete exporters
 
 - **Export Code Inspections** is a separate XML export with its own destination chooser.
-- **Export EditorConfig Styles** generates code-style property references, examples, the property index, and generalized properties in `Generated/EditorConfig` and requires an open solution. It creates the output directory if needed. It is excluded from Update All.
 - **Export Clang Options** is a stub that currently writes no documentation.
 - The options-content dump called by Update All currently writes an empty `Options` element to `nonProject/RsOptions.xml`: its options-page traversal is commented out.
 - Visual Studio feature discovery is commented out in the catalog update. The action still opens and saves `nonProject/VsFeatureCatalog.xml`.
