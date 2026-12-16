@@ -13,7 +13,7 @@ namespace RsDocGenerator
             RsDocExportCodeInspections inspections, RsDocExportInspectionsIndex inspIndex,
             RsDocExportPostfixTemplates postfix, RsDocUpdateCatalog catalog,
             RsDocExportEditorConfigStyles editorConf, RsDocExportOptionsPages optionsPages,
-            RsDocUpdateAll all)
+            RsDocExportCodeAnnotations codeAnnotations, RsDocUpdateAll all)
         {
         }
     }

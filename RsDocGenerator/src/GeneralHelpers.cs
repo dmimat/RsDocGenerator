@@ -122,8 +122,6 @@ namespace RsDocGenerator
         {
             switch (lang)
             {
-                // case "C++" :
-                // case "CPP" :
                 case "JavaScript":
                 case "TypeScript":
                 case "HTML":
@@ -137,7 +135,7 @@ namespace RsDocGenerator
                 case "Razor":
                 case "HttpHandler or WebService":
                 case "Resource files":
-                // case "Unreal_Engine":
+                case "SQL":
                     return false;
             }
             return true;

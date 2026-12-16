@@ -96,11 +96,12 @@ Paths below are relative to the configured documentation root. `Generated` means
 | **Export Template Macros** | Template macro reference in `Generated/CodeTemplates/Template_Macros.topic`. |
 | **Export Code Inspection Index** | Language-specific inspection references and snippets under `Generated/CodeInspectionIndex`, plus `Generated/Solution_Wide_Inspections_Generated.topic`. |
 | **Export items supporting Fix in Scope** | Reusable scope-support lists in `Generated/Fix_in_Scope_Chunks.topic`. |
+| **Export Code Annotations** | Annotation attributes, helper types, members, and examples in `Generated/Reference__Code_Annotation_Attributes.topic`. Reads the annotation source bundled with the running ReSharper instance. |
 | **Export EditorConfig Styles** | Code-style property references, examples, the property index, and generalized properties in `Generated/EditorConfig`. Requires an open solution and creates the output directory if needed. |
 
 ### What Update All runs
 
-`RsDocUpdateAll` runs shortcuts, options-page paths, the options-content dump, feature-catalog updates, templates, postfix templates, macros, inspection indexes, fix-in-scope lists, and EditorConfig properties, in that order. Open a solution before running it so that EditorConfig export can run.
+`RsDocUpdateAll` runs shortcuts, options-page paths, the options-content dump, feature-catalog updates, templates, postfix templates, macros, inspection indexes, fix-in-scope lists, code annotations, and EditorConfig properties, in that order. Open a solution before running it so that EditorConfig export can run.
 
 It does **not** run every exporter in the project. The separate code-inspection XML exporter is not included.
 
@@ -124,8 +125,23 @@ It does **not** run every exporter in the project. The separate code-inspection 
 | `FeatureKeeper.cs`, `TagKeeper.cs` | Maintain versioned feature history and tag-based catalogs. |
 | `CodeInspectionHelpers.cs` | Inspection links and related metadata. |
 | `EditorConfigXdoc.cs` | Builds EditorConfig reference topics and examples. |
+| `CodeAnnotationsDocumentation.cs`, `CodeAnnotationsTopic.cs` | Parse the bundled annotation source with ReSharper's C# parser and convert its XML documentation comments directly into Writerside content. |
 | `HelpTopic.cs`, `XmlHelpers.cs` | Construct Writerside XML, snippets, includes, tables, links, and code blocks. |
 
 Feature history is incremental rather than a complete replacement on every run. `FeatureKeeper` compares IDs with previous entries, records newly discovered features under the host's marketing version, and skips language/kind sections already present for that version. Review existing catalog entries when regenerating within the same product version.
 
 Generated topics depend on the surrounding documentation project: static snippets, variables, product filters, and linked topics supply content that the extension does not generate. Validate the result in that documentation project after updating it.
+
+## Code annotation generation
+
+**Export Code Annotations** requires no open solution. It uses the same source API as ReSharper's **Copy C# implementation to clipboard** command. It does not use a separately selected NuGet package, compile a temporary project, or run `Annotations.xsl`. The XML conversion uses the shared `HelpTopic` and `XmlHelpers` infrastructure.
+
+The exporter preserves the topic ID, attribute anchors, and nullable `AC.topic` includes for hand-written additions. It includes documented types and members, groups attributes separately from helper types, and retains code examples and references. Unsupported XML documentation elements cause generation to fail before the existing topic is overwritten.
+
+After building the extension, run the conversion checks from the repository root in a fresh PowerShell process:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\CodeAnnotations.Tests.ps1
+```
+
+The checks cover a source fixture and the annotation source available through the restored SDK and the project's annotation reference. They do not require a running IDE. The optional `-ExistingTopic <path>` argument also checks that the generated content preserves every chapter anchor in an existing reference topic. Test output is written under `RsDocGenerator/obj/CodeAnnotationsTests`.

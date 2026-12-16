@@ -6,7 +6,7 @@ This repository contains two tools that generate Writerside documentation for Re
 
 | Project | Runs as | Input | Output |
 | --- | --- | --- | --- |
-| [RsDocGenerator](RsDocGenerator/README.md) | A ReSharper extension in Visual Studio | Features and metadata from the running ReSharper instance | Reference topics for inspections, templates, shortcuts, settings-page paths, and EditorConfig properties, plus feature catalogs |
+| [RsDocGenerator](RsDocGenerator/README.md) | A ReSharper extension in Visual Studio | Features and metadata from the running ReSharper instance | Reference topics for inspections, code annotations, templates, shortcuts, settings-page paths, and EditorConfig properties, plus feature catalogs |
 | [VscodeGenerator](VscodeGenerator/README.md) | A .NET console application | The VS Code extension's `package.json` and optional `package.nls.json` from `ultimate` | `VsCode_Settings.topic`, the ReSharper settings reference for VS Code |
 
 [RsDocGenerator.sln](RsDocGenerator.sln) contains both projects. `VscodeGenerator` references `RsDocGenerator` to reuse its XML and topic helpers.

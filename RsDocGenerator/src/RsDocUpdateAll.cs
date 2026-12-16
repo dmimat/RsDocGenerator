@@ -29,6 +29,7 @@ namespace RsDocGenerator
             RsDocExportInspectionsIndex.StartContentGeneration(context, outputFolder);
             
             RsDocExportFixInScope.StartContentGeneration(context, outputFolder);
+            RsDocExportCodeAnnotations.StartContentGeneration(context, outputFolder);
             RsDocExportEditorConfigStyles.StartContentGeneration(context, outputFolder);
 
 
